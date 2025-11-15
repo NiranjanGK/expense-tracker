@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker</title>
+  <style>
+    :root {
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --accent: #111827;
+      --accent-soft: #e5e7eb;
+      --item: #f9fafb;
+    }
+
+    body.dark {
+      --bg: #020617;
+      --card: #020617;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --accent: #e5e7eb;
+      --accent-soft: #0f172a;
+      --item: #020617;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 24px 16px 40px;
+      color: var(--text);
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    .title-block h1 {
+      font-size: 24px;
+      margin: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .title-block span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .toggle-btn {
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 13px;
+      border: 1px solid var(--accent-soft);
+      background: var(--card);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    .toggle-btn span {
+      font-size: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 18px 16px 16px;
+      margin: 10px 0;
+      width: 100%;
+      border-radius: 18px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+      border: 1px solid var(--accent-soft);
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--muted);
+    }
+
+    .inputs-grid {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 11px;
+      border-radius: 12px;
+      border: 1px solid #d1d5db;
+      font-size: 14px;
+      outline: none;
+      background: var(--bg);
+      color: var(--text);
+      transition: border 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    input:focus {
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.2);
+    }
+
+    .buttons-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 999px;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #f9fafb;
+      box-shadow: 0 10px 18px rgba(15, 23, 42, 0.35);
+    }
+
+    .btn-secondary {
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.99);
+      box-shadow: none;
+    }
+
+    .subtitle {
+      margin: 4px 0 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .expense-list {
+      max-height: 340px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .expense-item {
+      background: var(--item);
+      padding: 10px 10px;
+      border-radius: 14px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      grid-template-rows: auto auto;
+      align-items: center;
+      margin: 6px 0;
+      box-shadow: 0 8px 16px rgba(15, 23, 42, 0.2);
+      column-gap: 10px;
+      row-gap: 2px;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeIn 0.25s forwards;
+      font-size: 13px;
+    }
+
+    .expense-main {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .expense-title {
+      font-weight: 500;
+    }
+
+    .expense-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .expense-amount {
+      font-weight: 600;
+      font-size: 15px;
+      justify-self: end;
+    }
+
+    .expense-actions {
+      grid-column: 1 / span 2;
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .action-btn {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: none;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .action-edit {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .action-delete {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    .total-row {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+    }
+
+    .total-row span:last-child {
+      font-weight: 600;
+      font-size: 16px;
+    }
+
+    @keyframes fadeIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (min-width: 600px) {
+      body {
+        padding-top: 40px;
+      }
+      .title-block h1 {
+        font-size: 26px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="header-row">
+      <div class="title-block">
+        <h1>Expense Tracker</h1>
+        <span>Track your daily spends in style</span>
+      </div>
+      <button class="toggle-btn" id="theme-toggle">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Dark</span>
+      </button>
+    </div>
+
+    <div class="card">
+      <h2>
+        New Expense
+        <span class="badge">Auto saved</span>
+      </h2>
+      <div class="inputs-grid">
+        <div class="field">
+          <span class="field-label">Title</span>
+          <input id="title" placeholder="E.g. Groceries, Cab, Rent" />
+        </div>
+        <div class="field">
+          <span class="field-label">Amount (₹)</span>
+          <input id="amount" placeholder="E.g. 450" type="number" min="1" />
+        </div>
+      </div>
+      <div class="buttons-row">
+        <button class="btn btn-primary" id="add-btn">
+          ➕ Add
+        </button>
+        <button class="btn btn-secondary" id="reset-btn">
+          ⟳ Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>
+        Recent Expenses
+        <span class="badge" id="count-badge">0 items</span>
+      </h2>
+      <p class="subtitle">Edit or delete any entry. Data is stored in your browser.</p>
+      <div id="expense-list" class="expense-list"></div>
+      <div class="total-row">
+        <span>Total Spent</span>
+        <span>₹<span id="total">0</span></span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const titleInput = document.getElementById("title");
+    const amountInput = document.getElementById("amount");
+    const expenseList = document.getElementById("expense-list");
+    const totalDisplay = document.getElementById("total");
+    const countBadge = document.getElementById("count-badge");
+    const addBtn = document.getElementById("add-btn");
+    const resetBtn = document.getElementById("reset-btn");
+    const themeToggle = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-icon");
+    const themeLabel = document.getElementById("theme-label");
+
+    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+
+    function saveExpenses() {
+      localStorage.setItem("expenses", JSON.stringify(expenses));
+    }
+
+    function formatDate(ts) {
+      const d = new Date(ts);
+      return d.toLocaleDateString(undefined, { day: "2-digit", month: "short" });
+    }
+
+    function addExpense() {
+      const title = titleInput.value.trim();
+      const amountValue = amountInput.value.trim();
+      const amount = parseFloat(amountValue);
+
+      if (!title || !amountValue || isNaN(amount) || amount <= 0) return;
+
+      const newExp = {
+        id: Date.now(),
+        title,
+        amount,
+        createdAt: Date.now()
+      };
+
+      expenses.push(newExp);
+      saveExpenses();
+      renderExpenses();
+      resetForm();
+    }
+
+    function deleteExpense(id) {
+      expenses = expenses.filter(exp => exp.id !== id);
+      saveExpenses();
+      renderExpenses();
+    }
+
+    function editExpense(id) {
+      const exp = expenses.find(e => e.id === id);
+      if (!exp) return;
+      titleInput.value = exp.title;
+      amountInput.value = exp.amount;
+      deleteExpense(id);
+      titleInput.focus();
+    }
+
+    function resetForm() {
+      titleInput.value = "";
+      amountInput.value = "";
+      titleInput.focus();
+    }
+
+    function renderExpenses() {
+      expenseList.innerHTML = "";
+
+      expenses.forEach(exp => {
+        const div = document.createElement("div");
+        div.className = "expense-item";
+
+        const main = document.createElement("div");
+        main.className = "expense-main";
+
+        const titleEl = document.createElement("div");
+        titleEl.className = "expense-title";
+        titleEl.textContent = exp.title;
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "expense-meta";
+        metaEl.textContent = formatDate(exp.createdAt);
+
+        main.appendChild(titleEl);
+        main.appendChild(metaEl);
+
+        const amountEl = document.createElement("div");
+        amountEl.className = "expense-amount";
+        amountEl.textContent = "₹" + exp.amount;
+
+        const actions = document.createElement("div");
+        actions.className = "expense-actions";
+
+        const editButton = document.createElement("button");
+        editButton.className = "action-btn action-edit";
+        editButton.textContent = "Edit";
+        editButton.onclick = () => editExpense(exp.id);
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "action-btn action-delete";
+        deleteButton.textContent = "Delete";
+        deleteButton.onclick = () => deleteExpense(exp.id);
+
+        actions.appendChild(editButton);
+        actions.appendChild(deleteButton);
+
+        div.appendChild(main);
+        div.appendChild(amountEl);
+        div.appendChild(actions);
+
+        expenseList.appendChild(div);
+      });
+
+      const total = expenses.reduce((a, b) => a + b.amount, 0);
+      totalDisplay.textContent = total.toFixed(2);
+      countBadge.textContent = expenses.length + (expenses.length === 1 ? " item" : " items");
+    }
+
+    function applyThemeFromStorage() {
+      const savedTheme = localStorage.getItem("theme") || "light";
+      if (savedTheme === "dark") {
+        document.body.classList.add("dark");
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Light";
+      } else {
+        document.body.classList.remove("dark");
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Dark";
+      }
+    }
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle("dark");
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+      applyThemeFromStorage();
+    }
+
+    addBtn.addEventListener("click", addExpense);
+    resetBtn.addEventListener("click", resetForm);
+    themeToggle.addEventListener("click", toggleTheme);
+
+    applyThemeFromStorage();
+    renderExpenses();
+  </script>
+</body>
+</html>
